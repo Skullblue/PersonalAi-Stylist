@@ -5,6 +5,15 @@ from datetime import datetime
 from pydantic import BaseModel, field_validator
 
 
+class ChatRequest(BaseModel):
+    message: str = ""
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    conversation_id: int | None = None
+
+
 class ChatHistoryCreate(BaseModel):
     message: str
     sender: str

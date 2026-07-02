@@ -7,7 +7,7 @@ from app.schemas.auth import (
     SignupResponse,
     TokenResponse,
 )
-from app.schemas.chat import ChatHistoryCreate, ChatHistoryResponse
+from app.schemas.chat import ChatHistoryCreate, ChatHistoryResponse, ChatRequest, ChatResponse
 from app.schemas.common import (
     CategoryResponse,
     ColorSynonymResponse,
@@ -51,6 +51,8 @@ __all__ = [
     "FeedbackResponse",
     "ChatHistoryCreate",
     "ChatHistoryResponse",
+    "ChatRequest",
+    "ChatResponse",
     "GenerateRequest",
     "GenerateResponse",
     "ScoredOutfit",
