@@ -15,8 +15,13 @@ from app.schemas.common import (
     Season,
 )
 from app.schemas.feedback import FeedbackCreate, FeedbackResponse
-from app.schemas.outfit import OutfitItemResponse, OutfitResponse
+from app.schemas.outfit import OutfitItemResponse, OutfitResponse, OutfitUpdate
 from app.schemas.profile import ProfileResponse, ProfileUpdate
+from app.schemas.recommendations import (
+    GenerateRequest,
+    GenerateResponse,
+    ScoredOutfit,
+)
 from app.schemas.settings import SettingsResponse, SettingsUpdate
 from app.schemas.wardrobe import WardrobeItemCreate, WardrobeItemResponse, WardrobeItemUpdate
 
@@ -41,8 +46,12 @@ __all__ = [
     "SettingsUpdate",
     "OutfitResponse",
     "OutfitItemResponse",
+    "OutfitUpdate",
     "FeedbackCreate",
     "FeedbackResponse",
     "ChatHistoryCreate",
     "ChatHistoryResponse",
+    "GenerateRequest",
+    "GenerateResponse",
+    "ScoredOutfit",
 ]

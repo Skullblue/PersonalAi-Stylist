@@ -12,6 +12,7 @@ from app.api.v1 import router as v1_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.chat import router as chat_router
 from app.api.v1.feedback import router as feedback_router
+from app.api.v1.outfits import router as outfits_router
 from app.api.v1.profile import router as profile_router
 from app.api.v1.recommendations import router as recommendations_router
 from app.api.v1.wardrobe import router as wardrobe_router
@@ -47,6 +48,7 @@ app.include_router(v1_router)
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(wardrobe_router, prefix="/api/v1")
 app.include_router(profile_router, prefix="/api/v1")
+app.include_router(outfits_router, prefix="/api/v1")
 app.include_router(recommendations_router, prefix="/api/v1")
 app.include_router(feedback_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")
