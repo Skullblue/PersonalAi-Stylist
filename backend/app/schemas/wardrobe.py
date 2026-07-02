@@ -64,6 +64,7 @@ class WardrobeItemResponse(BaseModel):
     favorite_level: int | None = None
     material: str | None = None
     tags: list[str] = []
+    vision_data: dict[str, object] | None = None
     is_active: bool = True
     created_at: datetime
     updated_at: datetime | None = None

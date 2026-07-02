@@ -274,6 +274,14 @@ async def test_create_item_requires_auth(client: AsyncClient, test_category: int
 
 @pytest.mark.asyncio
 async def test_upload_image(auth_client: AsyncClient, test_category: int) -> None:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50), color=(0, 128, 255)).save(buf, "JPEG")
+    buf.seek(0)
+
     create_resp = await auth_client.post(
         "/api/v1/wardrobe",
         json={
@@ -286,13 +294,16 @@ async def test_upload_image(auth_client: AsyncClient, test_category: int) -> Non
     item_id = create_resp.json()["id"]
     response = await auth_client.post(
         f"/api/v1/wardrobe/{item_id}/image",
-        files={"file": ("test.jpg", b"fake-image-bytes", "image/jpeg")},
+        files={"file": ("test.jpg", buf, "image/jpeg")},
     )
     assert response.status_code == 200
     data = response.json()
     assert data["image_path"].startswith("/wardrobe_images/user_")
     assert data["image_path"].endswith(".jpg")
     assert data["id"] == item_id
+    assert data["vision_data"] is not None
+    assert "dominant_colors" in data["vision_data"]
+    assert len(data["vision_data"]["dominant_colors"]) >= 1
 
 
 @pytest.mark.asyncio

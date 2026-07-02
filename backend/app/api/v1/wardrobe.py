@@ -18,6 +18,7 @@ from app.schemas.wardrobe import (
     WardrobeItemResponse,
     WardrobeItemUpdate,
 )
+from app.vision.pipeline import analyze_image
 
 _ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 _MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -250,6 +251,11 @@ async def upload_item_image(
     file_path.write_bytes(contents)
 
     item.image_path = f"/wardrobe_images/{relative_path}"
+    try:
+        vision_result = analyze_image(file_path)
+        item.vision_data = vision_result
+    except Exception:
+        item.vision_data = None
     await session.flush()
     result = await session.execute(
         select(WardrobeItem)

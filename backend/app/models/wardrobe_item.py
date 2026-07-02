@@ -66,6 +66,7 @@ class WardrobeItem(Base):
     favorite_level: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
     material: Mapped[str | None] = mapped_column(String(50), nullable=True)
     tags: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    vision_data: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
