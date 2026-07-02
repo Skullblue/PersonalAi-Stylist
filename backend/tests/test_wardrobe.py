@@ -270,3 +270,100 @@ async def test_create_item_requires_auth(client: AsyncClient, test_category: int
         },
     )
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_upload_image(auth_client: AsyncClient, test_category: int) -> None:
+    create_resp = await auth_client.post(
+        "/api/v1/wardrobe",
+        json={
+            "category_id": test_category,
+            "color": "Teal",
+            "season": "All-Season",
+            "occasion": "Casual",
+        },
+    )
+    item_id = create_resp.json()["id"]
+    response = await auth_client.post(
+        f"/api/v1/wardrobe/{item_id}/image",
+        files={"file": ("test.jpg", b"fake-image-bytes", "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["image_path"].startswith("/wardrobe_images/user_")
+    assert data["image_path"].endswith(".jpg")
+    assert data["id"] == item_id
+
+
+@pytest.mark.asyncio
+async def test_upload_image_invalid_type(auth_client: AsyncClient, test_category: int) -> None:
+    create_resp = await auth_client.post(
+        "/api/v1/wardrobe",
+        json={
+            "category_id": test_category,
+            "color": "Teal",
+            "season": "All-Season",
+            "occasion": "Casual",
+        },
+    )
+    item_id = create_resp.json()["id"]
+    response = await auth_client.post(
+        f"/api/v1/wardrobe/{item_id}/image",
+        files={"file": ("test.txt", b"not-an-image", "text/plain")},
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_upload_image_not_found(auth_client: AsyncClient) -> None:
+    response = await auth_client.post(
+        "/api/v1/wardrobe/99999/image",
+        files={"file": ("test.jpg", b"fake", "image/jpeg")},
+    )
+    assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_upload_image_other_user(
+    client: AsyncClient, session: AsyncSession, test_category: int
+) -> None:
+    user1 = User(email="upload1@test.com", password_hash=hash_password("testpass123"))
+    user2 = User(email="upload2@test.com", password_hash=hash_password("testpass123"))
+    session.add_all([user1, user2])
+    await session.flush()
+    resp1 = await client.post(
+        "/api/v1/auth/login", json={"email": "upload1@test.com", "password": "testpass123"}
+    )
+    resp2 = await client.post(
+        "/api/v1/auth/login", json={"email": "upload2@test.com", "password": "testpass123"}
+    )
+    token1 = resp1.json()["access_token"]
+    token2 = resp2.json()["access_token"]
+
+    create_resp = await client.post(
+        "/api/v1/wardrobe",
+        json={
+            "category_id": test_category,
+            "color": "Coral",
+            "season": "Summer",
+            "occasion": "Beach",
+        },
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    item_id = create_resp.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/wardrobe/{item_id}/image",
+        files={"file": ("test.jpg", b"fake", "image/jpeg")},
+        headers={"Authorization": f"Bearer {token2}"},
+    )
+    assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_upload_image_requires_auth(client: AsyncClient) -> None:
+    response = await client.post(
+        "/api/v1/wardrobe/1/image",
+        files={"file": ("test.jpg", b"fake", "image/jpeg")},
+    )
+    assert response.status_code == 401

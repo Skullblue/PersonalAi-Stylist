@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,6 +22,7 @@ from app.logging_conf import setup_logging
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     setup_logging()
+    Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
     yield
 
 
@@ -38,9 +40,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-uploads_dir = settings.upload_dir
-StaticFiles(uploads_dir)
-app.mount("/wardrobe_images", StaticFiles(directory=uploads_dir), name="uploads")
+Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
+app.mount("/wardrobe_images", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 app.include_router(v1_router)
 app.include_router(auth_router, prefix="/api/v1")

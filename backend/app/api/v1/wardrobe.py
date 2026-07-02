@@ -209,7 +209,7 @@ async def update_item(
 @router.post("/{item_id}/image", response_model=WardrobeItemResponse)
 async def upload_item_image(
     item_id: int,
-    file: UploadFile = File(...),
+    file: UploadFile = File(...),  # noqa: B008
     session: SessionDep = None,
     current_user: CurrentUser = None,
 ) -> WardrobeItemResponse:
@@ -241,7 +241,7 @@ async def upload_item_image(
 
     ext = Path(file.filename).suffix if file.filename else ".jpg"
     filename = f"{uuid.uuid4().hex}{ext}"
-    relative_dir = f"wardrobe_images/user_{current_user.id}"
+    relative_dir = f"user_{current_user.id}"
     relative_path = f"{relative_dir}/{filename}"
 
     upload_path = Path(settings.upload_dir) / relative_dir
@@ -249,7 +249,7 @@ async def upload_item_image(
     file_path = upload_path / filename
     file_path.write_bytes(contents)
 
-    item.image_path = f"/{relative_path}"
+    item.image_path = f"/wardrobe_images/{relative_path}"
     await session.flush()
     result = await session.execute(
         select(WardrobeItem)
