@@ -1,0 +1,37 @@
+# ─── Python ───────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ─── Environment ──────────────────────
+.env
+.env.local
+*.key
+
+# ─── IDE ──────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS ───────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Docker ───────────────────────────
+wardrobe_images/
+
+# ─── Project ──────────────────────────
+*.db
+*.sqlite3

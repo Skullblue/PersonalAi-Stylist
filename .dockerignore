@@ -1,0 +1,13 @@
+.venv/
+.venv
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.git/
+.gitignore
+README.md
+tests/
+alembic/versions/
+*.md
+.DS_Store
