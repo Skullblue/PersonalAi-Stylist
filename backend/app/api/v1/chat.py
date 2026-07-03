@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
+
 from fastapi import APIRouter, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 
 from app.auth.dependencies import CurrentUser
 from app.dependencies import SessionDep
-from app.llm.chat_service import process_chat_message
+from app.llm.chat_service import process_chat_message, process_chat_message_stream
 from app.models.chat_history import ChatHistory
 from app.schemas.chat import ChatHistoryResponse, ChatRequest, ChatResponse
 from app.schemas.common import PaginatedResponse
@@ -30,6 +33,36 @@ async def send_message(
         message=body.message,
     )
     return ChatResponse(reply=reply)
+
+
+@router.post("/stream")
+async def send_message_stream(
+    body: ChatRequest,
+    session: SessionDep,
+    current_user: CurrentUser,
+) -> StreamingResponse:
+    if not body.message.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Message cannot be empty",
+        )
+
+    async def event_stream() -> AsyncGenerator[str, None]:
+        async for token in process_chat_message_stream(
+            session=session, user=current_user, message=body.message
+        ):
+            yield f"data: {token}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.get("", response_model=PaginatedResponse[ChatHistoryResponse])

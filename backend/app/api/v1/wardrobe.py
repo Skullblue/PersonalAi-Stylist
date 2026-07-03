@@ -10,9 +10,10 @@ from sqlalchemy.orm import selectinload
 from app.auth.dependencies import CurrentUser
 from app.config import settings
 from app.dependencies import SessionDep
+from app.models.category import Category
 from app.models.wardrobe_item import WardrobeItem
 from app.models.wardrobe_item_tag import WardrobeItemTag
-from app.schemas.common import PaginatedResponse
+from app.schemas.common import CategoryResponse, PaginatedResponse
 from app.schemas.wardrobe import (
     WardrobeItemCreate,
     WardrobeItemResponse,
@@ -283,3 +284,14 @@ async def delete_item(
     item.is_active = False
     await session.flush()
     return None
+
+
+@router.get("/categories", response_model=list[CategoryResponse])
+async def list_categories(
+    session: SessionDep,
+) -> list[CategoryResponse]:
+    result = await session.execute(
+        select(Category).where(Category.is_active).order_by(Category.name)
+    )
+    cats = result.scalars().all()
+    return [CategoryResponse.model_validate(c) for c in cats]

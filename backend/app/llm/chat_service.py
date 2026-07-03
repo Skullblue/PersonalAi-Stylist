@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.llm.client import LLMClient
@@ -49,3 +51,49 @@ async def process_chat_message(
     await session.flush()
 
     return reply
+
+
+async def process_chat_message_stream(
+    session: AsyncSession,
+    user: User,
+    message: str,
+    llm_client: LLMClient | None = None,
+) -> AsyncGenerator[str, None]:
+    user_msg = ChatHistory(
+        user_id=user.id,
+        sender=SenderType.USER,
+        message=message,
+    )
+    session.add(user_msg)
+    await session.flush()
+
+    system_prompt = await build_system_prompt(session, user)
+    history = await load_conversation_history(session, user.id)
+    messages = [
+        {"role": "system", "content": system_prompt},
+        *history,
+        {"role": "user", "content": message},
+    ]
+
+    client = llm_client or LLMClient()
+    full_reply: list[str] = []
+
+    try:
+        async for token in client.chat_completion_stream(messages):
+            full_reply.append(token)
+            yield token
+    except Exception:
+        fallback = (
+            "I'm sorry, I'm having trouble connecting to my AI service right now. "
+            "Please check that your OpenRouter API key is configured and try again."
+        )
+        yield fallback
+        full_reply = [fallback]
+
+    ai_msg = ChatHistory(
+        user_id=user.id,
+        sender=SenderType.AI,
+        message="".join(full_reply),
+    )
+    session.add(ai_msg)
+    await session.flush()
